@@ -3,6 +3,7 @@ import { idb } from "../../db/index.ts";
 import { g, helpers, logEvent } from "../../util/index.ts";
 import getLuxuryTaxAmount from "./getLuxuryTaxAmount.ts";
 import getMinPayrollAmount from "./getMinPayrollAmount.ts";
+import getPayrollLines from "./getPayrollLines.ts";
 
 const rosterLink = (tid: number) =>
 	`<a href="${helpers.leagueUrl([
@@ -73,7 +74,7 @@ const assessPayrollMinLuxury = async () => {
 					luxuryTaxAmount / 1000,
 					"M",
 				)} for having a payroll above ${helpers.formatCurrency(
-					g.get("luxuryPayroll") / 1000,
+					getPayrollLines().luxuryPayroll / 1000,
 					"M",
 				)}.`,
 				tids: [tid],
@@ -85,7 +86,7 @@ const assessPayrollMinLuxury = async () => {
 
 	const payrollCutoff =
 		g.get("salaryCapType") === "none"
-			? g.get("luxuryPayroll")
+			? getPayrollLines().luxuryPayroll
 			: g.get("salaryCap");
 
 	const payteams = Object.values(payrolls).filter(

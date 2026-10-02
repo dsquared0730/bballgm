@@ -1010,6 +1010,43 @@ export const generateJsonSchema = (sport: Sport | "test") => {
 						type: "number",
 						minimum: 0,
 					},
+					luxuryPayrollOverride: {
+						type: "number",
+						minimum: 0,
+					},
+					firstApronOverride: {
+						type: "number",
+						minimum: 0,
+					},
+					secondApronOverride: {
+						type: "number",
+						minimum: 0,
+					},
+					nbaStyleRules: {
+						type: "boolean",
+					},
+					forfeitedDraftPicks: {
+						type: "array",
+						items: {
+							type: "object",
+							properties: {
+								originalTid: {
+									type: "integer",
+								},
+								season: {
+									type: "integer",
+								},
+								round: {
+									type: "integer",
+									minimum: 1,
+								},
+								reason: {
+									type: "string",
+								},
+							},
+							required: ["originalTid", "season", "round", "reason"],
+						},
+					},
 					maxContract: {
 						type: "number",
 						minimum: 0,

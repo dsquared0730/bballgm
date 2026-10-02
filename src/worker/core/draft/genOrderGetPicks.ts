@@ -1,6 +1,7 @@
 import { idb } from "../../db/index.ts";
 import { g, helpers } from "../../util/index.ts";
 import type { DraftPick } from "../../../common/types.ts";
+import isForfeitedDraftPick from "./isForfeitedDraftPick.ts";
 
 const genOrderGetPicks = async (mock: boolean) => {
 	const draftPicks = helpers.deepCopy(
@@ -19,10 +20,21 @@ const genOrderGetPicks = async (mock: boolean) => {
 	const mockDraftPicks: DraftPick[] = [];
 
 	const teams = await idb.cache.teams.getAll();
+	const forfeitedDraftPicks = g.get("forfeitedDraftPicks");
 
 	for (let round = 1; round <= g.get("numDraftRounds"); round++) {
 		for (const t of teams) {
 			if (t.disabled) {
+				continue;
+			}
+
+			if (
+				isForfeitedDraftPick(forfeitedDraftPicks, {
+					originalTid: t.tid,
+					round,
+					season: g.get("season"),
+				})
+			) {
 				continue;
 			}
 

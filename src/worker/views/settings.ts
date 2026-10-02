@@ -24,6 +24,10 @@ type Key =
 	| "minPayroll"
 	| "luxuryPayroll"
 	| "luxuryTax"
+	| "nbaStyleRules"
+	| "luxuryPayrollOverride"
+	| "firstApronOverride"
+	| "secondApronOverride"
 	| "minContract"
 	| "maxContract"
 	| "minContractLength"
@@ -245,6 +249,10 @@ const updateSettings = (inputs: unknown, updateEvents: UpdateEvents) => {
 			minPayroll: g.get("minPayroll"),
 			luxuryPayroll: g.get("luxuryPayroll"),
 			luxuryTax: g.get("luxuryTax"),
+			nbaStyleRules: g.get("nbaStyleRules"),
+			luxuryPayrollOverride: g.get("luxuryPayrollOverride"),
+			firstApronOverride: g.get("firstApronOverride"),
+			secondApronOverride: g.get("secondApronOverride"),
 			minContract: g.get("minContract"),
 			maxContract: g.get("maxContract"),
 			minContractLength: g.get("minContractLength"),

@@ -1,4 +1,5 @@
 import useTitleBar from "../hooks/useTitleBar.tsx";
+import useApronLines from "../hooks/useApronLines.ts";
 import { helpers } from "../util/helpers.ts";
 import { toWorker } from "../util/toWorker.ts";
 import { getCols } from "../../common/getCols.ts";
@@ -37,6 +38,8 @@ const LeagueFinances = ({ season, teams }: View<"leagueFinances">) => {
 		"season",
 		"userTid",
 	]);
+
+	const { firstApron, secondApron } = useApronLines();
 
 	const showCapSpaceForReal = salaryCapType !== "none";
 
@@ -172,6 +175,21 @@ const LeagueFinances = ({ season, teams }: View<"leagueFinances">) => {
 								season)
 							</>
 						)}
+						{firstApron !== undefined && secondApron !== undefined ? (
+							<>
+								<br />
+								First apron:{" "}
+								<b>{helpers.formatCurrency(firstApron / 1000, "M")}</b> (teams
+								above this after a trade can take back at most 110% of the
+								salary they send out)
+								<br />
+								Second apron:{" "}
+								<b>{helpers.formatCurrency(secondApron / 1000, "M")}</b> (teams
+								above this after a trade can take back at most 100%, and cannot
+								combine salaries to take back more than their largest outgoing
+								salary)
+							</>
+						) : null}
 					</>
 				) : null}
 			</p>

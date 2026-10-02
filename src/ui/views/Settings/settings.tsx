@@ -757,6 +757,86 @@ export const settings: Setting[] = (
 				"Take the difference between a team's payroll and the luxury tax threshold. Multiply that by this number. The result is the penalty they have to pay.",
 		},
 		{
+			category: "Finances",
+			key: "nbaStyleRules",
+			name: "NBA-Style Trade Rules",
+			godModeRequired: "always",
+			type: "bool",
+			descriptionLong: (
+				<>
+					<p>
+						This only matters when the Salary Cap Type is set to "Soft cap"!
+					</p>
+					<p>
+						When enabled, the luxury tax line is set to 1.215x the salary cap,
+						and a first apron (1.267x the cap) and second apron (1.344x the cap)
+						are added. These all follow the salary cap if you change it, unless
+						you set a manual override below.
+					</p>
+					<p>
+						A team that would finish a trade above the first apron can only take
+						back 110% of the salary it sends out. Above the second apron, it can
+						only take back 100%, and it cannot combine the salaries of multiple
+						players to take back more than its largest outgoing salary.
+					</p>
+					<p>
+						The Stepien rule is also enforced: a team cannot trade away a first
+						round pick if that would leave it without a first round pick in two
+						consecutive future drafts.
+					</p>
+					<p>
+						Turning this on also raises "# Tradable Draft Pick Seasons" to at
+						least 7, which these rules are designed around.
+					</p>
+				</>
+			),
+		},
+		{
+			category: "Finances",
+			key: "luxuryPayrollOverride",
+			name: "Luxury Tax Threshold Override",
+			godModeRequired: "always",
+			type: "float1000",
+			decoration: "currency",
+			description:
+				"Only used when NBA-Style Trade Rules are enabled. Set to 0 to derive the luxury tax threshold from the salary cap.",
+			validator: (value) => {
+				if (value < 0) {
+					throw new Error("Value cannot be less than 0");
+				}
+			},
+		},
+		{
+			category: "Finances",
+			key: "firstApronOverride",
+			name: "First Apron Override",
+			godModeRequired: "always",
+			type: "float1000",
+			decoration: "currency",
+			description:
+				"Only used when NBA-Style Trade Rules are enabled. Set to 0 to derive the first apron from the salary cap.",
+			validator: (value) => {
+				if (value < 0) {
+					throw new Error("Value cannot be less than 0");
+				}
+			},
+		},
+		{
+			category: "Finances",
+			key: "secondApronOverride",
+			name: "Second Apron Override",
+			godModeRequired: "always",
+			type: "float1000",
+			decoration: "currency",
+			description:
+				"Only used when NBA-Style Trade Rules are enabled. Set to 0 to derive the second apron from the salary cap.",
+			validator: (value) => {
+				if (value < 0) {
+					throw new Error("Value cannot be less than 0");
+				}
+			},
+		},
+		{
 			category: "Inflation",
 			key: "inflationMin",
 			name: "Minimum",

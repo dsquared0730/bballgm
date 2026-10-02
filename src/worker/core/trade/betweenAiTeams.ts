@@ -117,7 +117,7 @@ const attempt = async (valueChangeCalculator: ValueChangeCalculator) => {
 
 	const tradeSummary = await summary(teams);
 
-	if (tradeSummary.warning) {
+	if (tradeSummary.warnings.length > 0) {
 		return false;
 	}
 

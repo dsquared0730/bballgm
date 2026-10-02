@@ -48,6 +48,10 @@ export const types: Partial<
 		}
 	>
 > = {
+	discipline: {
+		text: "Discipline",
+		category: "league",
+	},
 	injured: {
 		text: "Injury",
 		category: "injury",

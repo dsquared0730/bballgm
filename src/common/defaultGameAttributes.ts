@@ -495,6 +495,11 @@ export const defaultGameAttributes: GameAttributesLeagueWithHistory = {
 	minPayroll: 95000, // [thousands of dollars]
 	luxuryPayroll: 168000, // [thousands of dollars]
 	luxuryTax: 1.5,
+	nbaStyleRules: false,
+	luxuryPayrollOverride: 0, // [thousands of dollars], 0 means derive from salaryCap
+	firstApronOverride: 0, // [thousands of dollars], 0 means derive from salaryCap
+	secondApronOverride: 0, // [thousands of dollars], 0 means derive from salaryCap
+	forfeitedDraftPicks: [],
 	minContract: 1200, // [thousands of dollars]
 	maxContract: 50000, // [thousands of dollars]
 	minContractLength: 1,

@@ -16,6 +16,7 @@ import { defaultInjuries } from "../../util/defaultInjuries.ts";
 import { initUILocalGames } from "../../util/initUILocalGames.ts";
 import { disableNba2027, initializeNba2027 } from "../draft/nba2027.ts";
 import { groupByUnique } from "../../../common/utils.ts";
+import { NBA_RULES_NUM_SEASONS_FUTURE_DRAFT_PICKS } from "../../../common/nbaRules.ts";
 
 const updateMetaDifficulty = async (difficulty: number) => {
 	await updateMeta({
@@ -39,6 +40,22 @@ const setGameAttributes = async (
 		gameAttributes.difficulty < g.get("lowestDifficulty")
 	) {
 		gameAttributes.lowestDifficulty = gameAttributes.difficulty;
+	}
+
+	// NBA-style rules are designed around picks being tradable 7 years out, so make sure they exist when the rules are turned on. Only when turning it on, so it can still be lowered afterwards.
+	if (
+		gameAttributes.nbaStyleRules &&
+		gameAttributes.numSeasonsFutureDraftPicks === undefined &&
+		(g as any).nbaStyleRules !== true
+	) {
+		const current = (g as any).numSeasonsFutureDraftPicks;
+		if (
+			current === undefined ||
+			current < NBA_RULES_NUM_SEASONS_FUTURE_DRAFT_PICKS
+		) {
+			gameAttributes.numSeasonsFutureDraftPicks =
+				NBA_RULES_NUM_SEASONS_FUTURE_DRAFT_PICKS;
+		}
 	}
 
 	if (gameAttributes.injuries) {
@@ -195,6 +212,7 @@ const setGameAttributes = async (
 			toUpdate.has("challengeNoDraftPicks") ||
 			toUpdate.has("numDraftRounds") ||
 			toUpdate.has("forceHistoricalRosters") ||
+			toUpdate.has("forfeitedDraftPicks") ||
 			(toUpdate.has("userTids") && g.get("challengeNoDraftPicks")))
 	) {
 		await draft.genPicks();

@@ -1,6 +1,7 @@
 import { idb } from "../../db/index.ts";
 import { g, helpers } from "../../util/index.ts";
 import type { DraftPick } from "../../../common/types.ts";
+import isForfeitedDraftPick from "./isForfeitedDraftPick.ts";
 import { PHASE, REAL_PLAYERS_INFO } from "../../../common/constants.ts";
 
 // Add a new set of draft picks, or confirm that the existing picks are correct (because this is idempotent!)
@@ -34,6 +35,7 @@ const doSeason = async (
 
 	const userTids = g.get("userTids");
 	const challengeNoDraftPicks = g.get("challengeNoDraftPicks");
+	const forfeitedDraftPicks = g.get("forfeitedDraftPicks");
 
 	const draftPicksToSave = [];
 	for (let round = 1; round <= g.get("numDraftRounds"); round++) {
@@ -50,8 +52,16 @@ const doSeason = async (
 			const skipChallengeMode =
 				challengeNoDraftPicks && userTids.includes(t.tid);
 
+			// Applies to both new and existing picks, so it works for picks that don't exist yet and for picks that were already generated before the penalty
+			const forfeited = isForfeitedDraftPick(forfeitedDraftPicks, {
+				originalTid: t.tid,
+				round,
+				season,
+			});
+
 			if (existingPick) {
 				const deletePick =
+					forfeited ||
 					(skipChallengeMode && userTids.includes(existingPick.tid)) ||
 					skipForceHistoricalRosters ||
 					skipRepeatSeason;
@@ -60,6 +70,7 @@ const doSeason = async (
 				}
 			} else if (
 				!ongoingDraft &&
+				!forfeited &&
 				!skipChallengeMode &&
 				!skipForceHistoricalRosters &&
 				!skipRepeatSeason

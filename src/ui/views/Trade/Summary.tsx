@@ -1,4 +1,5 @@
 import { helpers } from "../../util/helpers.ts";
+import useApronLines from "../../hooks/useApronLines.ts";
 import type { TradeTeam, TradeTeams, View } from "../../../common/types.ts";
 import clsx from "clsx";
 import { PlayerNameLabels } from "../../components/PlayerNameLabels.tsx";
@@ -167,6 +168,8 @@ export const SummaryTeam = ({
 		"salaryCapType",
 	]);
 
+	const { firstApron, secondApron } = useApronLines();
+
 	const payrollColorCutoff =
 		salaryCapType === "none" ? luxuryPayroll : salaryCap;
 
@@ -279,7 +282,23 @@ export const SummaryTeam = ({
 						</li>
 					) : null}
 					{hideFinanceInfo ? null : salaryCapType !== "none" ? (
-						<li>Salary cap: {helpers.formatCurrency(salaryCap / 1000, "M")}</li>
+						<>
+							<li>
+								Salary cap: {helpers.formatCurrency(salaryCap / 1000, "M")}
+							</li>
+							{firstApron !== undefined && secondApron !== undefined ? (
+								<>
+									<li>
+										First apron:{" "}
+										{helpers.formatCurrency(firstApron / 1000, "M")}
+									</li>
+									<li>
+										Second apron:{" "}
+										{helpers.formatCurrency(secondApron / 1000, "M")}
+									</li>
+								</>
+							) : null}
+						</>
 					) : luxuryTax !== 0 ? (
 						<li>
 							Luxury tax: {helpers.formatCurrency(luxuryPayroll / 1000, "M")}

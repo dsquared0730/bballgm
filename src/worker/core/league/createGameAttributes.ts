@@ -19,6 +19,7 @@ import {
 	wrapFromStart,
 } from "../../../common/defaultGameAttributes.ts";
 import { last } from "../../../common/utils.ts";
+import { NBA_RULES_NUM_SEASONS_FUTURE_DRAFT_PICKS } from "../../../common/nbaRules.ts";
 
 const createGameAttributes = async (
 	{
@@ -129,6 +130,16 @@ const createGameAttributes = async (
 		if (!gameAttributes.userTids.includes(userTid)) {
 			gameAttributes.userTids = [userTid];
 		}
+	}
+
+	// NBA-style rules are designed around picks being tradable 7 years out
+	if (
+		gameAttributes.nbaStyleRules &&
+		gameAttributes.numSeasonsFutureDraftPicks <
+			NBA_RULES_NUM_SEASONS_FUTURE_DRAFT_PICKS
+	) {
+		gameAttributes.numSeasonsFutureDraftPicks =
+			NBA_RULES_NUM_SEASONS_FUTURE_DRAFT_PICKS;
 	}
 
 	// Can't get fired for the first two seasons

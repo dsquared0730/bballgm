@@ -58,7 +58,7 @@ const makeItWorkTrade = async () => {
 		await idb.cache.trade.put(tr2);
 	}
 
-	if (s.warning) {
+	if (s.warnings.length > 0) {
 		return {
 			changed: updated,
 			message: `${

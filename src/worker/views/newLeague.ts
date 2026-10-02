@@ -29,6 +29,19 @@ export const getDefaultSettings = () => {
 		minPayroll: unwrapGameAttribute(defaultGameAttributes, "minPayroll"),
 		luxuryPayroll: unwrapGameAttribute(defaultGameAttributes, "luxuryPayroll"),
 		luxuryTax: unwrapGameAttribute(defaultGameAttributes, "luxuryTax"),
+		nbaStyleRules: unwrapGameAttribute(defaultGameAttributes, "nbaStyleRules"),
+		luxuryPayrollOverride: unwrapGameAttribute(
+			defaultGameAttributes,
+			"luxuryPayrollOverride",
+		),
+		firstApronOverride: unwrapGameAttribute(
+			defaultGameAttributes,
+			"firstApronOverride",
+		),
+		secondApronOverride: unwrapGameAttribute(
+			defaultGameAttributes,
+			"secondApronOverride",
+		),
 		minContract: unwrapGameAttribute(defaultGameAttributes, "minContract"),
 		maxContract: unwrapGameAttribute(defaultGameAttributes, "maxContract"),
 		minContractLength: unwrapGameAttribute(

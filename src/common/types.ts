@@ -263,6 +263,14 @@ export type DraftPick = {
 	dpid: number;
 } & DraftPickWithoutKey;
 
+// Picks that were taken away from a team as a penalty. genPicks applies this list whenever it would create a pick, so a pick for a season that doesn't exist yet is still forfeited when it is eventually generated.
+export type ForfeitedDraftPick = {
+	originalTid: number;
+	season: number;
+	round: number;
+	reason: string;
+};
+
 export type DraftType =
 	| "nba1994"
 	| "nba2019"
@@ -634,7 +642,10 @@ export type GameAttributesLeague = {
 	injuryRate: number;
 	lid: number;
 	lowestDifficulty: number;
+	firstApronOverride: number; // 0 means derive from salaryCap
+	forfeitedDraftPicks: ForfeitedDraftPick[];
 	luxuryPayroll: number;
+	luxuryPayrollOverride: number; // 0 means derive from salaryCap, only when nbaStyleRules is on
 	luxuryTax: number;
 	maxContract: number;
 	maxContractLength: number;
@@ -650,6 +661,7 @@ export type GameAttributesLeague = {
 	nextPhase?: Phase;
 	numActiveTeams: number;
 	numDraftPicksCurrent?: number;
+	nbaStyleRules: boolean;
 	numDraftRounds: number;
 	numGames: number;
 	numGamesDiv: number | null;
@@ -704,6 +716,7 @@ export type GameAttributesLeague = {
 	rookiesCanRefuse: boolean;
 	salaryCap: number;
 	salaryCapType: "hard" | "none" | "soft";
+	secondApronOverride: number; // 0 means derive from salaryCap
 	saveOldBoxScores: {
 		pastSeasons: number | "all";
 		pastSeasonsType?: "your" | "all";
@@ -909,6 +922,7 @@ export type LogEventType =
 	| "luxuryTax"
 	| "luxuryTaxDist"
 	| "minPayroll"
+	| "discipline"
 	| "undo";
 
 // https://stackoverflow.com/a/57103940/786644
@@ -2284,7 +2298,7 @@ type TradeSummaryTeam = {
 
 export type TradeSummary = {
 	teams: [TradeSummaryTeam, TradeSummaryTeam];
-	warning: null | string;
+	warnings: string[];
 	warningAmount?: number;
 };
 

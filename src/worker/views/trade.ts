@@ -29,12 +29,12 @@ export const getSummary = async (teams: TradeTeams) => {
 	const summary = await trade.summary(teams);
 	const summary2 = {
 		enablePropose:
-			!summary.warning &&
+			summary.warnings.length === 0 &&
 			(teams[0].pids.length > 0 ||
 				teams[0].dpids.length > 0 ||
 				teams[1].pids.length > 0 ||
 				teams[1].dpids.length > 0),
-		warning: summary.warning,
+		warnings: summary.warnings,
 		warningAmount: summary.warningAmount,
 		teams: [getSummaryTeam(summary, 0), getSummaryTeam(summary, 1)] as const,
 	};

@@ -3,6 +3,7 @@ import defaultBudgetLevel from "./defaultBudgetLevel.ts";
 import getLevelLastThree from "./getLevelLastThree.ts";
 import getLuxuryTaxAmount from "./getLuxuryTaxAmount.ts";
 import getMinPayrollAmount from "./getMinPayrollAmount.ts";
+import getPayrollLines from "./getPayrollLines.ts";
 
 export default {
 	assessPayrollMinLuxury,
@@ -10,4 +11,5 @@ export default {
 	getLevelLastThree,
 	getLuxuryTaxAmount,
 	getMinPayrollAmount,
+	getPayrollLines,
 };

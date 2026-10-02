@@ -41,7 +41,7 @@ const propose = async (forceTrade: boolean = false) => {
 	// return a redundant message here.
 	const s = await summary(teams);
 
-	if (s.warning && !forceTrade) {
+	if (s.warnings.length > 0 && !forceTrade) {
 		return { accepted: false as const, message: null };
 	}
 

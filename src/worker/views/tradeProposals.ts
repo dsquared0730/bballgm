@@ -96,7 +96,7 @@ const getOffers = async (seed: number) => {
 			const tradeSummary = await summary(teams);
 
 			// Try to find a no warning one
-			if (tradeSummary.warning && i < NUM_TRIES_PER_TEAM - 1) {
+			if (tradeSummary.warnings.length > 0 && i < NUM_TRIES_PER_TEAM - 1) {
 				continue;
 			}
 

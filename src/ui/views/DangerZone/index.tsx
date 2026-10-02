@@ -6,6 +6,7 @@ import { useLocal } from "../../util/local.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import AutoSave from "./AutoSave.tsx";
+import ForfeitDraftPicks from "./ForfeitDraftPicks.tsx";
 import WorkerConsole from "./WorkerConsole.tsx";
 
 const DangerZone = ({ autoSave }: View<"dangerZone">) => {
@@ -160,6 +161,8 @@ const DangerZone = ({ autoSave }: View<"dangerZone">) => {
 							Schedule All-Star Game now
 						</button>
 					</div>
+
+					<ForfeitDraftPicks godMode={godMode} />
 				</div>
 
 				<div className="col-md-6 mt-5 mt-sm-0">

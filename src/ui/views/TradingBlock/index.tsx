@@ -232,9 +232,11 @@ export const Offer = (props: OfferProps) => {
 				) : null}
 			</div>
 			{children}
-			{summary.warning ? (
-				<p className="text-danger">{summary.warning}</p>
-			) : null}
+			{summary.warnings.map((warning) => (
+				<p key={warning} className="text-danger">
+					{warning}
+				</p>
+			))}
 
 			<button
 				type="submit"
@@ -402,13 +404,20 @@ export const OfferTable = ({
 				...getAssetColContents(offer),
 				wrappedCurrency(salaryCapOrPayroll / 1000, "M"),
 				{
-					value: offer.summary.warning ? (
-						<HelpPopover className="fs-4">{offer.summary.warning}</HelpPopover>
-					) : null,
+					value:
+						offer.summary.warnings.length > 0 ? (
+							<HelpPopover className="fs-4">
+								{offer.summary.warnings.map((warning) => (
+									<p key={warning} className="mb-1">
+										{warning}
+									</p>
+								))}
+							</HelpPopover>
+						) : null,
 					sortValue: offer.summary.warningAmount ?? 0,
 					classNames: clsx(
 						"text-center",
-						offer.summary.warning ? "table-danger" : undefined,
+						offer.summary.warnings.length > 0 ? "table-danger" : undefined,
 					),
 				},
 				<div className="d-flex align-items-center">

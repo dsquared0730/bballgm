@@ -142,6 +142,7 @@ import loadData from "../core/realRosters/loadData.basketball.ts";
 import loadStatsBasketball from "../core/realRosters/loadStats.basketball.ts";
 import formatPlayerFactory from "../core/realRosters/formatPlayerFactory.ts";
 import { applyRealPlayerPhotos } from "../core/league/processPlayerNewLeague.ts";
+import { forfeitDraftPicks as forfeitDraftPicksCore } from "../core/league/discipline.ts";
 import { actualPhase } from "../util/actualPhase.ts";
 import { getCol } from "../../common/getCol.ts";
 import { getCols } from "../../common/getCols.ts";
@@ -819,6 +820,33 @@ const createLeague = async (
 			conditions,
 		);
 	}
+};
+
+const forfeitDraftPicks = async ({
+	originalTid,
+	firstSeason,
+	lastSeason,
+	rounds,
+	reason,
+}: {
+	originalTid: number;
+	firstSeason: number;
+	lastSeason: number;
+	rounds: number[];
+	reason: string;
+}) => {
+	if (!g.get("godMode")) {
+		throw new Error("Forfeiting draft picks requires God Mode");
+	}
+
+	const picks = [];
+	for (let season = firstSeason; season <= lastSeason; season++) {
+		for (const round of rounds) {
+			picks.push({ originalTid, season, round });
+		}
+	}
+
+	await forfeitDraftPicksCore(picks, reason.trim() || "League discipline");
 };
 
 const deleteOldData = async (options: {
@@ -5423,6 +5451,7 @@ const api = {
 		deleteOldData: whileWorkerBusy(deleteOldData),
 		deleteScheduledEvents,
 		discardUnsavedProgress,
+		forfeitDraftPicks,
 		draftLottery,
 		draftUser,
 		dunkGetProjected,

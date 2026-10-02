@@ -491,9 +491,18 @@ const Trade = (props: View<"trade">) => {
 						/>
 
 						<div ref={summaryControls}>
-							{summary.warning ? (
+							{summary.warnings.length > 0 ? (
 								<div className="alert alert-danger mb-0">
-									<strong>Warning!</strong> {summary.warning}
+									<strong>Warning!</strong>{" "}
+									{summary.warnings.length === 1 ? (
+										summary.warnings[0]
+									) : (
+										<ul className="mb-0 ps-3">
+											{summary.warnings.map((warning) => (
+												<li key={warning}>{warning}</li>
+											))}
+										</ul>
+									)}
 								</div>
 							) : null}
 							{state.message ? (
@@ -502,7 +511,7 @@ const Trade = (props: View<"trade">) => {
 										"alert mb-0",
 										state.accepted ? "alert-success" : "alert-info",
 										{
-											"mt-2": summary.warning,
+											"mt-2": summary.warnings.length > 0,
 										},
 									)}
 								>
@@ -536,7 +545,7 @@ const Trade = (props: View<"trade">) => {
 							<div
 								className={clsx({
 									"trade-extra-margin-bottom": multiTeamMode,
-									"mt-3": summary.warning || state.message,
+									"mt-3": summary.warnings.length > 0 || state.message,
 								})}
 							>
 								{!noTradingAllowed ? (
