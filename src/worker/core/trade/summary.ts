@@ -15,7 +15,11 @@ import {
 } from "../../../common/nbaRules.ts";
 import getPayrollLines from "../finances/getPayrollLines.ts";
 import isUntradable from "./isUntradable.ts";
-import { getApronViolation, getStepienViolation } from "./nbaTradeRules.ts";
+import {
+	describeSalaryRatio,
+	getApronViolation,
+	getStepienViolation,
+} from "./nbaTradeRules.ts";
 
 const getTeamOvr = async (playersRaw: Player[]) => {
 	const players = await idb.getCopies.playersPlus(playersRaw, {
@@ -171,7 +175,7 @@ const summary = async (teams: TradeTeams): Promise<TradeSummary> => {
 		// Which team is at fault?;
 		const j = ratios[0] > softCapTradeSalaryMatch ? 0 : 1;
 		s.warnings.push(
-			`The ${s.teams[j].name} are over the salary cap, so the players it receives must have a combined salary of less than ${softCapTradeSalaryMatch}% of the salaries of the players it trades away.  Currently, that value is ${ratios[j]}%.`,
+			`The ${s.teams[j].name} are over the salary cap, so the players it receives must have a combined salary of less than ${softCapTradeSalaryMatch}% of the salaries of the players it trades away.  ${describeSalaryRatio(ratios[j])}`,
 		);
 		s.warningAmount = ratios[j];
 	} else if (hardCapCondition) {
@@ -216,7 +220,7 @@ const summary = async (teams: TradeTeams): Promise<TradeSummary> => {
 					`The ${s.teams[j].name} would be over the second apron (${helpers.formatCurrency(
 						(secondApron ?? 0) / 1000,
 						"M",
-					)}) after this trade, so the players it receives must have a combined salary of no more than ${SECOND_APRON_TRADE_SALARY_MATCH}% of the salaries of the players it trades away. Currently, that value is ${violation.ratio}%.`,
+					)}) after this trade, so the players it receives must have a combined salary of no more than ${SECOND_APRON_TRADE_SALARY_MATCH}% of the salaries of the players it trades away. ${describeSalaryRatio(violation.ratio)}`,
 				);
 				s.warningAmount ??= violation.ratio;
 			} else if (violation?.type === "secondApronAggregation") {
@@ -235,7 +239,7 @@ const summary = async (teams: TradeTeams): Promise<TradeSummary> => {
 					`The ${s.teams[j].name} would be over the first apron (${helpers.formatCurrency(
 						(firstApron ?? 0) / 1000,
 						"M",
-					)}) after this trade, so the players it receives must have a combined salary of no more than ${FIRST_APRON_TRADE_SALARY_MATCH}% of the salaries of the players it trades away. Currently, that value is ${violation.ratio}%.`,
+					)}) after this trade, so the players it receives must have a combined salary of no more than ${FIRST_APRON_TRADE_SALARY_MATCH}% of the salaries of the players it trades away. ${describeSalaryRatio(violation.ratio)}`,
 				);
 				s.warningAmount ??= violation.ratio;
 			}

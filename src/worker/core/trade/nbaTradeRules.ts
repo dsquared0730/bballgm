@@ -103,3 +103,10 @@ export const getStepienViolation = ({
 
 	return undefined;
 };
+
+// Ratio of incoming to outgoing salary, as a percentage. It's Infinity when no salary is sent out.
+export const describeSalaryRatio = (ratio: number) => {
+	return Number.isFinite(ratio)
+		? `Currently, that value is ${ratio}%.`
+		: "Currently, it sends no salary.";
+};

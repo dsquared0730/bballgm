@@ -1,5 +1,9 @@
 import { assert, describe, test } from "vitest";
-import { getApronViolation, getStepienViolation } from "./nbaTradeRules.ts";
+import {
+	describeSalaryRatio,
+	getApronViolation,
+	getStepienViolation,
+} from "./nbaTradeRules.ts";
 
 // Same lines as a 100000 salary cap, in millions
 const firstApron = 126.7;
@@ -249,6 +253,22 @@ describe("getStepienViolation", () => {
 				sentFirstRoundSeasons: [2030, 2029],
 			}),
 			[2029, 2030],
+		);
+	});
+});
+
+describe("describeSalaryRatio", () => {
+	test("shows the percentage", () => {
+		assert.strictEqual(
+			describeSalaryRatio(120),
+			"Currently, that value is 120%.",
+		);
+	});
+
+	test("says no salary is sent when the ratio is infinite", () => {
+		assert.strictEqual(
+			describeSalaryRatio(Infinity),
+			"Currently, it sends no salary.",
 		);
 	});
 });

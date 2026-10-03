@@ -92,6 +92,16 @@ describe("apron trade rules", () => {
 		assert.deepStrictEqual(s.warnings, []);
 	});
 
+	test("says the team sends no salary instead of showing Infinity%", async () => {
+		// Team 1 goes from 100000 to 150000, which is over the cap and the first apron, without sending any salary out
+		const s = await trade.summary(makeTrade([pids[0]![0]!], []));
+		assert.strictEqual(s.warnings.length, 2);
+		for (const warning of s.warnings) {
+			assert(!warning.includes("Infinity"), warning);
+			assert(warning.includes("it sends no salary"), warning);
+		}
+	});
+
 	test("no apron restrictions when NBA-style rules are off", async () => {
 		g.setWithoutSavingToDB("nbaStyleRules", false);
 		const s = await trade.summary(makeTrade([pids[0]![0]!], [pids[1]![0]!]));
