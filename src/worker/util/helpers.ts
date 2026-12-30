@@ -163,6 +163,10 @@ const getAbbrev = (tid: number | string): string => {
 		return "DP";
 	}
 
+	if (tid === PLAYER.DRAFT_RIGHTS) {
+		return "DR";
+	}
+
 	if (tid === PLAYER.DOES_NOT_EXIST) {
 		return "DNE";
 	}

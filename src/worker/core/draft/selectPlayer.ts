@@ -6,6 +6,15 @@ import { g, helpers, local, logEvent } from "../../util/index.ts";
 import type { DraftPick } from "../../../common/types.ts";
 import getRookieContractLength from "./getRookieContractLength.ts";
 import { last } from "../../../common/utils.ts";
+import {
+	isStillUnderIntlContract,
+	rollIntlContract,
+} from "../../../common/draftRights.ts";
+import { randInt } from "../../../common/random.ts";
+import { getNumPlayersTradedAwayNormalizedAll } from "../player/getNumPlayersTradedAwayNormalized.ts";
+import { decideRookieSigning } from "./decideRookieSigning.ts";
+import { giveDraftRights, isDraftRightsActive } from "./draftRights.ts";
+import getRookieSigningInput from "./getRookieSigningInput.ts";
 
 /**
  * Select a player for the current drafting team.
@@ -17,7 +26,16 @@ import { last } from "../../../common/utils.ts";
  * @param {number} pid Integer player ID for the player to be drafted.
  * @return {Promise}
  */
-const selectPlayer = async (dp: DraftPick, pid: number) => {
+const selectPlayer = async (
+	dp: DraftPick,
+	pid: number,
+	{
+		holdRights,
+	}: {
+		// Don't sign the player, just hold his draft rights. Only for the user's picks, AI teams decide on their own.
+		holdRights?: boolean;
+	} = {},
+) => {
 	if (dp.pick <= 0) {
 		console.log(dp);
 		throw new Error(`Invalid draft pick number "${dp.pick}"`);
@@ -72,9 +90,54 @@ const selectPlayer = async (dp: DraftPick, pid: number) => {
 		};
 	}
 
+	// With draft rights, a team may hold a drafted player's rights instead of signing him, or let him go to free agency
+	let rightsDecision: "sign" | "rights" | "release" = "sign";
+	if (
+		!fantasyOrExpansionDraft &&
+		g.get("draftPickAutoContract") &&
+		isDraftRightsActive()
+	) {
+		const userTeam = g.get("userTids").includes(dp.tid) && !g.get("spectator");
+
+		// Players who are not already known to be under a foreign contract might be
+		if (p.intlContract === undefined) {
+			const intlContract = rollIntlContract({
+				country: helpers.getCountry(p.born.loc),
+				overallPick: dp.pick + (dp.round - 1) * g.get("numActiveTeams"),
+				season: g.get("season"),
+				random: Math.random,
+				randomYears: randInt,
+			});
+			if (intlContract) {
+				p.intlContract = intlContract;
+			}
+		}
+
+		if (
+			isStillUnderIntlContract(
+				p,
+				g.get("season"),
+				g.get("phase") > PHASE.PLAYOFFS,
+			)
+		) {
+			// Still playing for a team abroad, so can't sign yet
+			rightsDecision = "rights";
+		} else if (userTeam) {
+			rightsDecision = holdRights ? "rights" : "sign";
+		} else {
+			rightsDecision = decideRookieSigning(
+				await getRookieSigningInput(dp.tid, p, dp.round),
+			);
+		}
+	}
+
 	// Contract
 	if (!fantasyOrExpansionDraft) {
-		if (!g.get("draftPickAutoContract")) {
+		if (rightsDecision === "rights") {
+			giveDraftRights(p, dp.tid, { round: dp.round, pick: dp.pick });
+		} else if (rightsDecision === "release") {
+			player.addToFreeAgents(p, await getNumPlayersTradedAwayNormalizedAll());
+		} else if (!g.get("draftPickAutoContract")) {
 			// Make it an expiring contract, so player immediately becomes a free agent
 			player.setContract(
 				p,
@@ -139,7 +202,7 @@ const selectPlayer = async (dp: DraftPick, pid: number) => {
 	p.transactions.push({
 		season: g.get("season"),
 		phase: g.get("phase"),
-		tid: p.tid,
+		tid: dp.tid,
 		type: "draft",
 		pickNum,
 	});
@@ -154,7 +217,7 @@ const selectPlayer = async (dp: DraftPick, pid: number) => {
 		score = 10;
 	}
 
-	const eventTids = [p.tid];
+	const eventTids = [dp.tid];
 
 	if (
 		g.get("phase") === PHASE.EXPANSION_DRAFT &&
@@ -193,14 +256,24 @@ const selectPlayer = async (dp: DraftPick, pid: number) => {
 			p.firstName
 		} ${p.lastName}</a> with the ${helpers.ordinal(
 			pickNum,
-		)} pick in the ${draftName}.`,
+		)} pick in the ${draftName}${
+			rightsDecision === "rights"
+				? ", and hold his draft rights"
+				: rightsDecision === "release"
+					? ", but did not sign him"
+					: ""
+		}.`,
 		showNotification: false,
 		pids: [p.pid],
 		tids: eventTids,
 		score,
 	});
 
-	if (g.get("userTids").includes(dp.tid) && !g.get("spectator")) {
+	if (
+		rightsDecision === "sign" &&
+		g.get("userTids").includes(dp.tid) &&
+		!g.get("spectator")
+	) {
 		const t = await idb.cache.teams.get(dp.tid);
 		const onlyNewPlayers = t ? !t.keepRosterSorted : false;
 		await team.rosterAutoSort(dp.tid, onlyNewPlayers);

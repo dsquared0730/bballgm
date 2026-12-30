@@ -10,6 +10,7 @@ import getRookieContractLength from "./getRookieContractLength.ts";
 import getRookieSalaries from "./getRookieSalaries.ts";
 import runPicks from "./runPicks.ts";
 import selectPlayer from "./selectPlayer.ts";
+import * as draftRights from "./draftRights.ts";
 
 export default {
 	afterPicks,
@@ -24,4 +25,5 @@ export default {
 	getRookieSalaries,
 	runPicks,
 	selectPlayer,
+	draftRights,
 };

@@ -17,6 +17,7 @@ import {
 	type TradeTeams,
 } from "../../../common/types.ts";
 import { getTeammateJerseyNumbers } from "../player/genJerseyNumber.ts";
+import { getTradeOwner, isRightsOnly, setTradeOwner } from "./tradeOwner.ts";
 import { recomputeLocalUITeamOvrs } from "../../util/recomputeLocalUITeamOvrs.ts";
 
 const processTrade = async (
@@ -80,7 +81,8 @@ const processTrade = async (
 
 		const playersToSave = [];
 		for (const p of players) {
-			p.tid = tids[k];
+			setTradeOwner(p, tids[k]);
+			const rightsOnly = isRightsOnly(p);
 
 			// p.gamesUntilTradable = 14; // Don't make traded players untradable
 			p.ptModifier = 1; // Reset
@@ -91,7 +93,7 @@ const processTrade = async (
 				rosterOrder: p.rosterOrder,
 			});
 
-			if (duringSeason) {
+			if (duringSeason && !rightsOnly) {
 				// If two players being traded for each other have the same jersey number, that shouldn't be treated as conflict and they should be able to keep their jersey numbers - that's what the pids[k] part does.
 				// Recompute this for every player, otherwise two incoming players could pick the same jersey number.
 				const teamJerseyNumbers = await getTeammateJerseyNumbers(p.tid, [
@@ -101,7 +103,7 @@ const processTrade = async (
 
 				// Also add other traded players coming along with this one, if they haven't been processed yet, so their current number doesn't get stolen before they get processed
 				for (const p2 of players) {
-					if (p2.pid !== p.pid && p2.tid !== tids[k]) {
+					if (p2.pid !== p.pid && getTradeOwner(p2) !== tids[k]) {
 						const currentNumber = helpers.getJerseyNumber(p2);
 						if (currentNumber !== undefined) {
 							teamJerseyNumbers.push(currentNumber);
@@ -127,7 +129,7 @@ const processTrade = async (
 				statsIndex: p.stats.length - (duringSeason ? 0 : 1), // Used to always have 1 subtracted from it until addStatsRow was removed. This is kind of weird - statsIndex references the first stats row for the new team for trades before the playoffs end, and the last stats row for the old team for trades after the playoffs. This logic is kept just to maintain backwards compatibility, it's handled in tradeSummary.ts too.
 			});
 
-			if (teamSeason) {
+			if (teamSeason && !rightsOnly) {
 				// Bad players do not actually count as a "player traded away"
 				teamSeason.numPlayersTradedAway += helpers.sigmoid(
 					p.valueNoPot / 100,
@@ -211,7 +213,7 @@ const processTrade = async (
 		p.transactions.push({
 			season: g.get("season"),
 			phase: g.get("phase"),
-			tid: p.tid,
+			tid: getTradeOwner(p),
 			type: "trade",
 			fromTid: info.fromTid,
 			eid,
@@ -245,7 +247,7 @@ const processTrade = async (
 				return false;
 			}
 			for (const p of players[i]) {
-				if (p.tid !== tids[j]) {
+				if (getTradeOwner(p) !== tids[j]) {
 					return false;
 				}
 			}
@@ -267,7 +269,7 @@ const processTrade = async (
 		// Revert trade
 		for (const i of [0, 1] as const) {
 			for (const p of players[i]) {
-				p.tid = tids[i];
+				setTradeOwner(p, tids[i]);
 
 				p.transactions = p.transactions?.filter(
 					(row) => row.type !== "trade" || row.eid !== eid,

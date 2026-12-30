@@ -9,6 +9,7 @@ import type {
 } from "../../common/types.ts";
 import addFirstNameShort from "../util/addFirstNameShort.ts";
 import { orderBy } from "../../common/utils.ts";
+import { getTradePlayers, isRightsOnly } from "../core/trade/tradeOwner.ts";
 import { ValueChangeCalculator } from "../core/team/ValueChangeCalculator.ts";
 
 const getSummaryTeam = (summary: TradeSummary, i: 0 | 1) => {
@@ -92,9 +93,9 @@ const validateTeams = async () => {
 
 const updateTrade = async (inputs: unknown, updateEvents: UpdateEvents) => {
 	const teams = await validateTeams();
-	const userRosterAll = await idb.cache.players.indexGetAll(
-		"playersByTid",
-		g.get("userTid"),
+	const userRosterAll = await getTradePlayers(g.get("userTid"));
+	const userRightsPids = new Set(
+		userRosterAll.filter((p) => isRightsOnly(p)).map((p) => p.pid),
 	);
 	const userPicks = await idb.getCopies.draftPicks(
 		{
@@ -136,6 +137,7 @@ const updateTrade = async (inputs: unknown, updateEvents: UpdateEvents) => {
 
 	const userRosterWithIncluded = userRoster.map((p) => ({
 		...p,
+		rights: userRightsPids.has(p.pid),
 		included: teams[0].pids.includes(p.pid),
 		excluded: teams[0].pidsExcluded.includes(p.pid),
 	}));
@@ -152,9 +154,9 @@ const updateTrade = async (inputs: unknown, updateEvents: UpdateEvents) => {
 	);
 
 	const otherTid = teams[1].tid;
-	const otherRosterAll = await idb.cache.players.indexGetAll(
-		"playersByTid",
-		otherTid,
+	const otherRosterAll = await getTradePlayers(otherTid);
+	const otherRightsPids = new Set(
+		otherRosterAll.filter((p) => isRightsOnly(p)).map((p) => p.pid),
 	);
 	const otherPicks = await idb.getCopies.draftPicks(
 		{
@@ -196,6 +198,7 @@ const updateTrade = async (inputs: unknown, updateEvents: UpdateEvents) => {
 
 	const otherRosterWithIncluded = otherRoster.map((p) => ({
 		...p,
+		rights: otherRightsPids.has(p.pid),
 		included: teams[1].pids.includes(p.pid),
 		excluded: teams[1].pidsExcluded.includes(p.pid),
 	}));

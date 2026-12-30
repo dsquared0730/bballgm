@@ -11,6 +11,7 @@ import addFirstNameShort from "../util/addFirstNameShort.ts";
 import { minBy } from "../../common/utils.ts";
 import { getDraftTeamsByTid } from "./draftHistory.ts";
 import { bySport } from "../../common/sportFunctions.ts";
+import { isDraftRightsActive } from "../core/draft/draftRights.ts";
 
 const getUserNextPickYear = async () => {
 	const userTids = g.get("userTids");
@@ -104,6 +105,20 @@ const updateDraft = async (inputs: unknown, updateEvents: UpdateEvents) => {
 			draftedRaw = (
 				await idb.cache.players.indexGetAll("playersByTid", [0, Infinity])
 			).filter((p) => p.draft.year === g.get("season"));
+
+			// With draft rights, drafted players might not be signed yet, or might have been let go
+			draftedRaw.push(
+				...[
+					...(await idb.cache.players.indexGetAll(
+						"playersByTid",
+						PLAYER.DRAFT_RIGHTS,
+					)),
+					...(await idb.cache.players.indexGetAll(
+						"playersByTid",
+						PLAYER.FREE_AGENT,
+					)),
+				].filter((p) => p.draft.year === g.get("season") && p.draft.round > 0),
+			);
 			draftedRaw.sort(
 				(a, b) =>
 					100 * a.draft.round +
@@ -268,6 +283,7 @@ const updateDraft = async (inputs: unknown, updateEvents: UpdateEvents) => {
 
 		return {
 			challengeNoDraftPicks: g.get("challengeNoDraftPicks"),
+			draftRightsActive: isDraftRightsActive(),
 			drafted,
 			expansionDraftFilteredTeamsMessage,
 			fantasyDraft,

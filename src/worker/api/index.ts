@@ -822,6 +822,29 @@ const createLeague = async (
 	}
 };
 
+const getUserRightsPlayer = async (pid: number) => {
+	const p = await idb.cache.players.get(pid);
+	if (
+		!p ||
+		p.tid !== PLAYER.DRAFT_RIGHTS ||
+		!p.rights ||
+		!g.get("userTids").includes(p.rights.tid)
+	) {
+		throw new Error("You don't hold this player's draft rights");
+	}
+	return p;
+};
+
+const signDraftRights = async (pid: number) => {
+	await draft.draftRights.signDraftRights(await getUserRightsPlayer(pid));
+	await toUI("realtimeUpdate", [["playerMovement"]]);
+};
+
+const renounceDraftRights = async (pid: number) => {
+	await draft.draftRights.renounceDraftRights(await getUserRightsPlayer(pid));
+	await toUI("realtimeUpdate", [["playerMovement"]]);
+};
+
 const forfeitDraftPicks = async ({
 	originalTid,
 	firstSeason,
@@ -1188,7 +1211,13 @@ const draftLottery = async () => {
 	return draftLotteryResult;
 };
 
-const draftUser = async (pid: number, conditions: Conditions) => {
+const draftUser = async (
+	param: number | { pid: number; holdRights: boolean },
+	conditions: Conditions,
+) => {
+	const { pid, holdRights } =
+		typeof param === "number" ? { pid: param, holdRights: false } : param;
+
 	if (lock.get("drafting")) {
 		return;
 	}
@@ -1198,7 +1227,7 @@ const draftUser = async (pid: number, conditions: Conditions) => {
 
 	if (dp && g.get("userTids").includes(dp.tid)) {
 		draftPicks.shift();
-		await draft.selectPlayer(dp, pid);
+		await draft.selectPlayer(dp, pid, { holdRights });
 		await draft.afterPicks(draftPicks.length === 0, conditions);
 	}
 };
@@ -2025,7 +2054,7 @@ const getNegotiationProps = async (pid: number) => {
 		}
 	}
 
-	const payroll = await team.getPayroll(userTid);
+	const payroll = await team.getPayrollWithHolds(userTid);
 
 	const t = await idb.getCopy.teamsPlus({
 		tid: g.get("userTid"),
@@ -5452,6 +5481,8 @@ const api = {
 		deleteScheduledEvents,
 		discardUnsavedProgress,
 		forfeitDraftPicks,
+		signDraftRights,
+		renounceDraftRights,
 		draftLottery,
 		draftUser,
 		dunkGetProjected,

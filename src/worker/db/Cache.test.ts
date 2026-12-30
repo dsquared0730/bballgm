@@ -10,6 +10,8 @@ import { resetCache, resetG } from "../../test/helpers.ts";
 import { player } from "../core/index.ts";
 import { g } from "../util/index.ts";
 import { idb } from "./index.ts";
+import { storeInfos } from "./Cache.ts";
+import { PLAYER } from "../../common/constants.ts";
 import { DEFAULT_LEVEL } from "../../common/budgetLevels.ts";
 
 describe("get", () => {
@@ -187,5 +189,38 @@ describe("flush", () => {
 		assert(idb.cache._dirty);
 		assert.deepStrictEqual([...idb.cache._deletes.messages], [1]);
 		assert.deepStrictEqual([...idb.cache._dirtyRecords.messages], [2]);
+	});
+});
+
+describe("loading players from the database", () => {
+	// Minimal stand in for an IndexedDB transaction with one player at each tid
+	const tids = [
+		PLAYER.RETIRED,
+		PLAYER.DRAFT_RIGHTS,
+		PLAYER.UNDRAFTED_FANTASY_TEMP,
+		PLAYER.UNDRAFTED,
+		PLAYER.FREE_AGENT,
+		0,
+		1,
+	];
+	const players = tids.map((tid, pid) => ({ pid, tid }));
+	const tx = {
+		objectStore: () => ({
+			index: () => ({
+				getAll: (query: number | IDBKeyRange) =>
+					players.filter((p) =>
+						typeof query === "number" ? p.tid === query : query.includes(p.tid),
+					),
+			}),
+		}),
+	} as any;
+
+	test("includes everyone who is not retired, including unsigned draft picks", async () => {
+		const loaded = await storeInfos.players.getData!(tx, 2026);
+		const loadedTids = loaded.map((p: any) => p.tid).sort((a, b) => a - b);
+		assert.deepStrictEqual(
+			loadedTids,
+			tids.filter((tid) => tid !== PLAYER.RETIRED).sort((a, b) => a - b),
+		);
 	});
 });

@@ -417,11 +417,21 @@ const newPhaseBeforeDraft = async (
 	const repeatSeasonType = g.get("repeatSeason")?.type;
 
 	if (repeatSeasonType !== "playersAndRosters") {
+		// A season is over, so teams lose draft rights that have run out
+		await draft.draftRights.lapseDraftRights();
+
 		// Do annual tasks for each player, like checking for retirement
-		const players = await idb.cache.players.indexGetAll("playersByTid", [
-			PLAYER.FREE_AGENT,
-			Infinity,
-		]);
+		const players = [
+			...(await idb.cache.players.indexGetAll("playersByTid", [
+				PLAYER.FREE_AGENT,
+				Infinity,
+			])),
+			// Unsigned draft picks age and might retire too
+			...(await idb.cache.players.indexGetAll(
+				"playersByTid",
+				PLAYER.DRAFT_RIGHTS,
+			)),
+		];
 
 		const retiredPlayersByTeam = new Map<number, Player[]>();
 

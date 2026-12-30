@@ -17,7 +17,7 @@ import { actualPhase } from "../../util/actualPhase.ts";
  */
 const accept = async <
 	DryRun extends boolean,
-	SuccessReturn extends DryRun extends true ? void : () => Promise<boolean>,
+	SuccessReturn extends (DryRun extends true ? void : () => Promise<boolean>),
 >({
 	negotiation,
 	amount,
@@ -33,7 +33,7 @@ const accept = async <
 	const tid = g.get("userTid");
 
 	if (salaryCapType !== "none") {
-		const payroll = await team.getPayroll(tid);
+		const payroll = await team.getPayrollWithHolds(tid);
 		const birdException = negotiation.resigning && salaryCapType === "soft";
 
 		// If this contract brings team over the salary cap, it's not a minimum contract, and it's not re-signing a current

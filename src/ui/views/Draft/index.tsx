@@ -37,6 +37,7 @@ const isRemainingPick = (p: DraftedRow): p is RemainingPick => p.pid < 0;
 
 const Draft = ({
 	challengeNoDraftPicks,
+	draftRightsActive,
 	drafted,
 	expansionDraftFilteredTeamsMessage,
 	fantasyDraft,
@@ -70,6 +71,7 @@ const Draft = ({
 	const expansionDraft = phase === PHASE.EXPANSION_DRAFT;
 
 	const [drafting, setDrafting] = useState(false);
+	const [holdRights, setHoldRights] = useState(false);
 
 	const [editDraftOrder, setEditDraftOrder] = useState(false);
 	const [sortedDpids, setSortedDpids] = useState<number[] | undefined>(
@@ -123,7 +125,7 @@ const Draft = ({
 
 	const draftUser = async (pid: number, simToNextUserPick = false) => {
 		setDrafting(true);
-		await toWorker("main", "draftUser", pid);
+		await toWorker("main", "draftUser", { pid, holdRights });
 		setDrafting(false);
 
 		if (simToNextUserPick) {
@@ -510,6 +512,25 @@ const Draft = ({
 
 				<RosterComposition className="mb-3" players={userPlayers} />
 			</div>
+
+			{draftRightsActive && !fantasyDraft && !expansionDraft && !spectator ? (
+				<div className="form-check mb-3">
+					<input
+						className="form-check-input"
+						id="hold-rights"
+						type="checkbox"
+						checked={holdRights}
+						onChange={(event) => {
+							setHoldRights(event.target.checked);
+						}}
+					/>
+					<label className="form-check-label" htmlFor="hold-rights">
+						Hold draft rights instead of signing my picks. They stay off your
+						roster, and first round picks take up cap space until you sign them
+						at <a href={helpers.leagueUrl(["draft_rights"])}>Draft Rights</a>.
+					</label>
+				</div>
+			) : null}
 
 			{undrafted.length > 1 ? (
 				<div className="mb-3">

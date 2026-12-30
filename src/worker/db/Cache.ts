@@ -250,7 +250,13 @@ export const storeInfos: Record<Store, StoreInfo> = {
 				.objectStore("players")
 				.index("tid")
 				.getAll(PLAYER.UNDRAFTED_FANTASY_TEMP);
-			return players1.concat(players2);
+
+			// Unsigned draft picks whose rights a team holds
+			const players3 = await tx
+				.objectStore("players")
+				.index("tid")
+				.getAll(PLAYER.DRAFT_RIGHTS);
+			return players1.concat(players2, players3);
 		},
 		indexes: [
 			{

@@ -39,6 +39,8 @@ const TeamAbbrevLink = ({ tid, abbrev, className, season }: Props) => {
 		leagueUrlParam = ["free_agents"];
 	} else if (tid === PLAYER.UNDRAFTED) {
 		leagueUrlParam = ["draft_scouting"];
+	} else if (tid === PLAYER.DRAFT_RIGHTS) {
+		leagueUrlParam = ["draft_rights"];
 	} else if (tid < 0) {
 		// Weird or retired
 		return null;

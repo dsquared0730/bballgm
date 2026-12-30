@@ -1,4 +1,4 @@
-import { PHASE } from "../../../common/constants.ts";
+import { PHASE, PLAYER } from "../../../common/constants.ts";
 import { draft, player, team, trade } from "../index.ts";
 import { idb } from "../../db/index.ts";
 import { g, helpers, local } from "../../util/index.ts";
@@ -139,6 +139,26 @@ const getPlayers = async ({
 			remove.push({
 				type: "player",
 				value: fudgedValue,
+				contractValue: getContractValue(p.contract, value),
+				injury: p.injury,
+				age: g.get("season") - p.born.year,
+				justDrafted: helpers.justDrafted(p, phase, season),
+			});
+		}
+	}
+
+	// Draft rights a team holds aren't on its roster, but it can still trade them away
+	const rosterPids = new Set(players.map((p) => p.pid));
+	for (const pid of pidsRemove) {
+		if (rosterPids.has(pid)) {
+			continue;
+		}
+		const p = await idb.cache.players.get(pid);
+		if (p && p.tid === PLAYER.DRAFT_RIGHTS) {
+			const value = zscore(p.value);
+			remove.push({
+				type: "player",
+				value: value > 0 ? value * fudgeFactor : value,
 				contractValue: getContractValue(p.contract, value),
 				injury: p.injury,
 				age: g.get("season") - p.born.year,
@@ -792,7 +812,9 @@ const getModifiedPickRank = async (
 	const playersAfterTrade = players.filter((p) => !pidsRemove.includes(p.pid));
 	for (const pid of pidsAdd) {
 		const p = await idb.cache.players.get(pid);
-		if (p) {
+
+		// Draft rights don't play
+		if (p && p.tid !== PLAYER.DRAFT_RIGHTS) {
 			playersAfterTrade.push(p);
 		}
 	}

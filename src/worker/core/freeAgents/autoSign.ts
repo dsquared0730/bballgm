@@ -71,7 +71,7 @@ const autoSign = async () => {
 		}
 
 		// Ignore roster size, will drop bad player if necessary in checkRosterSizes, and getBest won't sign min contract player unless under the roster limit
-		const payroll = await team.getPayroll(t.tid);
+		const payroll = await team.getPayrollWithHolds(t.tid);
 		const p = getBest(playersOnRoster, playersSorted, payroll);
 		if (p) {
 			// Remove from list of free agents

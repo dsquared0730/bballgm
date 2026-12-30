@@ -36,6 +36,9 @@ const newPhaseResignPlayers = async (
 
 	const repeatSeasonType = g.get("repeatSeason")?.type;
 
+	// AI teams decide whether to sign players whose draft rights they hold
+	await draft.draftRights.autoSignDraftRights();
+
 	// Reset contract demands of current free agents and undrafted players
 	// KeyRange only works because PLAYER.UNDRAFTED is -2 and PLAYER.FREE_AGENT is -1
 	const existingFreeAgents = await idb.cache.players.indexGetAll(

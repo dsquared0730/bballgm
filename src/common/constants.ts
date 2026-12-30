@@ -73,6 +73,9 @@ export const PLAYER = {
 	UNDRAFTED: -2,
 	RETIRED: -3,
 
+	// Drafted by a team that holds the player's rights but has not signed him. p.rights.tid is the team.
+	DRAFT_RIGHTS: -9,
+
 	// Store current draft class here during fantasy draft
 	UNDRAFTED_FANTASY_TEMP: -6,
 

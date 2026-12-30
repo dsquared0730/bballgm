@@ -145,6 +145,7 @@ export const routeInfos = {
 	"/l/:lid/transactions/:abbrev/:season": "transactions",
 	"/l/:lid/transactions/:abbrev/:season/:eventType": "transactions",
 	"/l/:lid/danger_zone": "dangerZone",
+	"/l/:lid/draft_rights": "draftRights",
 	"/l/:lid/depth": "depth",
 	"/l/:lid/depth/:pos": "depth",
 	"/l/:lid/depth/:pos/:abbrev": "depth",

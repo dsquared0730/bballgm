@@ -1834,6 +1834,27 @@ export const generateJsonSchema = (sport: Sport | "test") => {
 						contract: {
 							$ref: "#/definitions/playerContract",
 						},
+						rights: {
+							type: "object",
+							properties: {
+								tid: {
+									type: "integer",
+								},
+								year: {
+									type: "integer",
+								},
+							},
+							required: ["tid", "year"],
+						},
+						intlContract: {
+							type: "object",
+							properties: {
+								through: {
+									type: "integer",
+								},
+							},
+							required: ["through"],
+						},
 						customMoodItems: {
 							type: "array",
 							items: {

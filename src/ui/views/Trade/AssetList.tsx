@@ -75,8 +75,14 @@ const genPlayerRows = (
 				p.age,
 				!challengeNoRatings ? p.ratings.ovr : null,
 				!challengeNoRatings ? p.ratings.pot : null,
-				wrappedContractAmount(p),
-				wrappedContractExp(p),
+				p.rights
+					? {
+							value: "Rights",
+							title:
+								"Draft rights. He hasn't signed, so he has no salary until he does.",
+						}
+					: wrappedContractAmount(p),
+				p.rights ? "" : wrappedContractExp(p),
 				...stats.map((stat) => helpers.roundStat(p.stats[stat], stat)),
 			],
 			classNames: {

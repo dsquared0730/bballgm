@@ -1,6 +1,7 @@
 import { idb } from "../../db/index.ts";
 import type { TradeTeams } from "../../../common/types.ts";
 import isUntradable from "./isUntradable.ts";
+import { getTradePlayers } from "./tradeOwner.ts";
 
 /**
  * Validates that players are allowed to be traded and updates the database.
@@ -24,7 +25,7 @@ const updatePlayers = async (teams: TradeTeams): Promise<TradeTeams> => {
 		}
 
 		// Check players
-		const players = await idb.cache.players.indexGetAll("playersByTid", t.tid);
+		const players = await getTradePlayers(t.tid);
 		const pidsGood: number[] = [];
 		const pidsExcludedGood: number[] = [];
 

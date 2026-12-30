@@ -1255,6 +1255,17 @@ export type PlayerWithoutKey<PlayerRatings = MinimalPlayerRatings> = {
 	pid?: number;
 	pos?: string; // Only in players from custom league files
 	ptModifier: number;
+
+	// Only for a player whose tid is PLAYER.DRAFT_RIGHTS: the team that holds his draft rights, and the draft year
+	rights?: {
+		tid: number;
+		year: number;
+	};
+
+	// Under contract with a team outside the league (international stash) through this season, so a drafting team gets his rights instead of signing him
+	intlContract?: {
+		through: number;
+	};
 	ratings: NonEmptyArray<PlayerRatings>;
 	real?: boolean;
 	relatives: Relative[];

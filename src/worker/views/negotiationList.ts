@@ -64,7 +64,7 @@ const updateNegotiationList = async () => {
 	}
 	sumContracts /= 1000;
 
-	const payroll = await team.getPayroll(userTid);
+	const payroll = await team.getPayrollWithHolds(userTid);
 	const capSpace = (g.get("salaryCap") - payroll) / 1000;
 
 	const userPlayers = await idb.getCopies.playersPlus(userPlayersAll, {

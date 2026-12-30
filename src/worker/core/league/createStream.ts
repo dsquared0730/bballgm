@@ -425,7 +425,8 @@ const getSaveToDB = ({
 			if (
 				isPlayers &&
 				(processed.tid >= PLAYER.UNDRAFTED ||
-					processed.tid === PLAYER.UNDRAFTED_FANTASY_TEMP)
+					processed.tid === PLAYER.UNDRAFTED_FANTASY_TEMP ||
+					processed.tid === PLAYER.DRAFT_RIGHTS)
 			) {
 				extraFromStream.activePlayers.push(processed);
 

@@ -12,7 +12,9 @@ import generate from "./generate.ts";
 import genDepth from "./genDepth.ts";
 import getContracts from "./getContracts.ts";
 import getDepthPlayers from "./getDepthPlayers.ts";
+import getCapHold from "./getCapHold.ts";
 import getPayroll from "./getPayroll.ts";
+import getPayrollWithHolds from "./getPayrollWithHolds.ts";
 import getPayrolls from "./getPayrolls.ts";
 import ovr from "./ovr.ts";
 import processStats from "./processStats.ts";
@@ -40,8 +42,10 @@ export default {
 	generate,
 	genDepth,
 	getContracts,
+	getCapHold,
 	getDepthPlayers,
 	getPayroll,
+	getPayrollWithHolds,
 	getPayrolls,
 	ovr,
 	processStats,

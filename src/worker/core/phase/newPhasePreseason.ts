@@ -262,10 +262,17 @@ const newPhasePreseason = async (
 		});
 	}
 
-	const players = await idb.cache.players.indexGetAll("playersByTid", [
-		PLAYER.FREE_AGENT,
-		Infinity,
-	]);
+	const players = [
+		...(await idb.cache.players.indexGetAll("playersByTid", [
+			PLAYER.FREE_AGENT,
+			Infinity,
+		])),
+		// Unsigned draft picks keep developing
+		...(await idb.cache.players.indexGetAll(
+			"playersByTid",
+			PLAYER.DRAFT_RIGHTS,
+		)),
+	];
 
 	if (forceHistoricalRosters) {
 		// Also need to bring in the previous draft class who haven't been assigned a team yet

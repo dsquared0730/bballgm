@@ -15,6 +15,7 @@ import {
 } from "../../../common/nbaRules.ts";
 import getPayrollLines from "../finances/getPayrollLines.ts";
 import isUntradable from "./isUntradable.ts";
+import { getTradePlayers, isRightsOnly } from "./tradeOwner.ts";
 import {
 	describeSalaryRatio,
 	getApronViolation,
@@ -72,13 +73,20 @@ const summary = async (teams: TradeTeams): Promise<TradeSummary> => {
 	// Calculate properties of the trade
 	const playersAfter: [Player[], Player[]] = [[], []];
 	const ownedPicks: [DraftPick[], DraftPick[]] = [[], []];
+
+	// Draft rights can be traded, but they aren't on the roster and have no salary until the player signs
+	const rightsPids = new Set<number>();
+
 	for (const i of [0, 1] as const) {
-		const playersBefore = await idb.cache.players.indexGetAll(
-			"playersByTid",
-			tids[i],
-		);
+		const tradePlayers = await getTradePlayers(tids[i]);
+		const playersBefore = tradePlayers.filter((p) => !isRightsOnly(p));
+		for (const p of tradePlayers) {
+			if (isRightsOnly(p)) {
+				rightsPids.add(p.pid);
+			}
+		}
 		const playersOrdered = orderBy(
-			playersBefore.filter(
+			tradePlayers.filter(
 				(p) => pids[i].includes(p.pid) && !isUntradable(p).untradable,
 			),
 			"valueFuzz",
@@ -93,7 +101,7 @@ const summary = async (teams: TradeTeams): Promise<TradeSummary> => {
 		});
 		s.teams[i].trade = players;
 		s.teams[i].total = s.teams[i].trade.reduce(
-			(memo, p) => memo + p.contract.amount,
+			(memo, p) => memo + (rightsPids.has(p.pid) ? 0 : p.contract.amount),
 			0,
 		);
 
@@ -210,7 +218,9 @@ const summary = async (teams: TradeTeams): Promise<TradeSummary> => {
 			const violation = getApronViolation({
 				payrollAfter: s.teams[j].payrollAfterTrade,
 				incoming: s.teams[k].total,
-				outgoingSalaries: s.teams[j].trade.map((p) => p.contract.amount),
+				outgoingSalaries: s.teams[j].trade
+					.filter((p) => !rightsPids.has(p.pid))
+					.map((p) => p.contract.amount),
 				firstApron: firstApron === undefined ? undefined : firstApron / 1000,
 				secondApron: secondApron === undefined ? undefined : secondApron / 1000,
 			});
