@@ -496,6 +496,7 @@ export const defaultGameAttributes: GameAttributesLeagueWithHistory = {
 	luxuryPayroll: 168000, // [thousands of dollars]
 	luxuryTax: 1.5,
 	nbaStyleRules: false,
+	maxTwoWayPlayers: 3, // Only used with nbaStyleRules
 	luxuryPayrollOverride: 0, // [thousands of dollars], 0 means derive from salaryCap
 	firstApronOverride: 0, // [thousands of dollars], 0 means derive from salaryCap
 	secondApronOverride: 0, // [thousands of dollars], 0 means derive from salaryCap

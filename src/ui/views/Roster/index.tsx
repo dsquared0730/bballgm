@@ -393,7 +393,9 @@ const Roster = ({
 				editable={editable}
 				luxuryTaxAmount={luxuryTaxAmount}
 				minPayrollAmount={minPayrollAmount}
-				openRosterSpots={maxRosterSize - players.length}
+				openRosterSpots={
+					maxRosterSize - players.filter((p) => !p.contract.twoWay).length
+				}
 				players={players}
 				playoffsByConf={playoffsByConf}
 				season={season}

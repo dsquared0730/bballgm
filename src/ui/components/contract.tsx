@@ -8,7 +8,7 @@ type ContractAmountPlayer = {
 	draft: {
 		year: number;
 	};
-	contract: Pick<PlayerContract, "amount" | "rookie">;
+	contract: Pick<PlayerContract, "amount" | "rookie" | "twoWay">;
 };
 
 type ContractPlayer = ContractAmountPlayer & {
@@ -39,6 +39,14 @@ export const ContractAmount = ({
 			title={justDrafted ? NON_GUARANTEED_CONTRACT_TEXT : undefined}
 		>
 			{helpers.formatCurrency(override ?? p.contract.amount, "M")}
+			{p.contract.twoWay ? (
+				<span
+					className="badge bg-secondary ms-1"
+					title="Two-way contract: doesn't count against the salary cap or the standard roster"
+				>
+					TW
+				</span>
+			) : null}
 		</span>
 	);
 };

@@ -33,12 +33,16 @@ const DraftRights = ({
 	const [processing, setProcessing] = useState(false);
 
 	const run = async (
-		action: "signDraftRights" | "renounceDraftRights",
+		action: "signDraftRights" | "renounceDraftRights" | "signDraftRightsTwoWay",
 		pid: number,
 	) => {
 		setProcessing(true);
 		try {
-			await toWorker("main", action, pid);
+			if (action === "signDraftRightsTwoWay") {
+				await toWorker("main", "signDraftRights", { pid, twoWay: true });
+			} else {
+				await toWorker("main", action, pid);
+			}
 		} catch (error) {
 			showNotification({
 				type: "error",
@@ -82,6 +86,14 @@ const DraftRights = ({
 						onClick={() => run("signDraftRights", p.pid)}
 					>
 						Sign
+					</button>
+					<button
+						className="btn btn-light-bordered btn-xs"
+						disabled={processing || p.underContract}
+						title="Sign him to a two-way contract. Doesn't count against the cap or standard roster."
+						onClick={() => run("signDraftRightsTwoWay", p.pid)}
+					>
+						Two-way
 					</button>
 					<button
 						className="btn btn-light-bordered btn-xs"

@@ -403,6 +403,9 @@ export const generateJsonSchema = (sport: Sport | "test") => {
 					rookieResign: {
 						const: true,
 					},
+					twoWay: {
+						const: true,
+					},
 				},
 				required: ["amount", "exp"],
 			},
@@ -1024,6 +1027,10 @@ export const generateJsonSchema = (sport: Sport | "test") => {
 					},
 					nbaStyleRules: {
 						type: "boolean",
+					},
+					maxTwoWayPlayers: {
+						type: "integer",
+						minimum: 0,
 					},
 					forfeitedDraftPicks: {
 						type: "array",

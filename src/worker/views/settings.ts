@@ -25,6 +25,7 @@ type Key =
 	| "luxuryPayroll"
 	| "luxuryTax"
 	| "nbaStyleRules"
+	| "maxTwoWayPlayers"
 	| "luxuryPayrollOverride"
 	| "firstApronOverride"
 	| "secondApronOverride"
@@ -250,6 +251,7 @@ const updateSettings = (inputs: unknown, updateEvents: UpdateEvents) => {
 			luxuryPayroll: g.get("luxuryPayroll"),
 			luxuryTax: g.get("luxuryTax"),
 			nbaStyleRules: g.get("nbaStyleRules"),
+			maxTwoWayPlayers: g.get("maxTwoWayPlayers"),
 			luxuryPayrollOverride: g.get("luxuryPayrollOverride"),
 			firstApronOverride: g.get("firstApronOverride"),
 			secondApronOverride: g.get("secondApronOverride"),

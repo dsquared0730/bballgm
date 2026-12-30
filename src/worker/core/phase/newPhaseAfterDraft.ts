@@ -1,6 +1,7 @@
 import { draft, league } from "../index.ts";
 import { idb } from "../../db/index.ts";
 import { g } from "../../util/index.ts";
+import { startUndraftedWindow } from "../freeAgents/undraftedWindow.ts";
 import type { PhaseReturn } from "../../../common/types.ts";
 
 const newPhaseAfterDraft = async (): Promise<PhaseReturn> => {
@@ -10,6 +11,9 @@ const newPhaseAfterDraft = async (): Promise<PhaseReturn> => {
 	await draft.genPicks({
 		afterDraft: true,
 	});
+
+	// Undrafted players become free agents now, so they can be signed right away
+	await startUndraftedWindow();
 
 	// Delete any old draft picks
 	const draftPicks = await idb.cache.draftPicks.getAll();

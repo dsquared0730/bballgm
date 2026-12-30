@@ -4,7 +4,8 @@ import {
 	getRightsLapseSeason,
 	isStillUnderIntlContract,
 } from "../../../common/draftRights.ts";
-import type { Player } from "../../../common/types.ts";
+import type { Player, PlayerContract } from "../../../common/types.ts";
+import { getTwoWayContract, getTwoWayError } from "../twoWay/index.ts";
 import { idb } from "../../db/index.ts";
 import { g, helpers, logEvent } from "../../util/index.ts";
 import { player, team } from "../index.ts";
@@ -54,14 +55,27 @@ export const giveDraftRights = (
 	player.setContract(p, getRookieContract(draft), false);
 };
 
-export const signDraftRights = async (p: Player) => {
+export const signDraftRights = async (
+	p: Player,
+	{ twoWay }: { twoWay?: boolean } = {},
+) => {
 	if (p.tid !== PLAYER.DRAFT_RIGHTS || !p.rights) {
 		throw new Error("Player's rights are not held by a team");
 	}
 
 	const tid = p.rights.tid;
 	const phase = g.get("phase");
-	const contract = getRookieContract(p.draft, phase);
+
+	let contract: PlayerContract;
+	if (twoWay) {
+		const error = await getTwoWayError(p, tid, 2);
+		if (error) {
+			throw new Error(error);
+		}
+		contract = getTwoWayContract(2, phase);
+	} else {
+		contract = getRookieContract(p.draft, phase);
+	}
 	delete p.rights;
 
 	await player.sign(p, tid, contract, phase);

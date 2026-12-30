@@ -25,6 +25,11 @@ const getPayroll = async (
 		);
 
 		for (const p of [...players, ...releasedPlayers]) {
+			// Two-way contracts don't count against the salary cap, luxury tax, or aprons
+			if ((p.contract as { twoWay?: true }).twoWay) {
+				continue;
+			}
+
 			if (season === undefined || p.contract.exp >= season) {
 				payroll += p.contract.amount;
 			}

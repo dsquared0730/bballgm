@@ -1,3 +1,4 @@
+import { countStandard } from "../core/twoWay/index.ts";
 import { idb } from "../db/index.ts";
 import { g } from "../util/index.ts";
 import type { UpdateEvents, ViewInput } from "../../common/types.ts";
@@ -44,7 +45,8 @@ const updateLeagueFinances = async (
 			)
 		).map((t) => {
 			const rosterSpots =
-				g.get("maxRosterSize") - players.filter((p) => p.tid === t.tid).length;
+				g.get("maxRosterSize") -
+				countStandard(players.filter((p) => p.tid === t.tid));
 
 			return {
 				...t,

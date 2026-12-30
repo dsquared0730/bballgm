@@ -143,6 +143,10 @@ import loadStatsBasketball from "../core/realRosters/loadStats.basketball.ts";
 import formatPlayerFactory from "../core/realRosters/formatPlayerFactory.ts";
 import { applyRealPlayerPhotos } from "../core/league/processPlayerNewLeague.ts";
 import { forfeitDraftPicks as forfeitDraftPicksCore } from "../core/league/discipline.ts";
+import {
+	convertTwoWayToStandard,
+	signTwoWay as signTwoWayCore,
+} from "../core/twoWay/index.ts";
 import { actualPhase } from "../util/actualPhase.ts";
 import { getCol } from "../../common/getCol.ts";
 import { getCols } from "../../common/getCols.ts";
@@ -835,8 +839,33 @@ const getUserRightsPlayer = async (pid: number) => {
 	return p;
 };
 
-const signDraftRights = async (pid: number) => {
-	await draft.draftRights.signDraftRights(await getUserRightsPlayer(pid));
+const signDraftRights = async (
+	param: number | { pid: number; twoWay: boolean },
+) => {
+	const { pid, twoWay } =
+		typeof param === "number" ? { pid: param, twoWay: false } : param;
+	await draft.draftRights.signDraftRights(await getUserRightsPlayer(pid), {
+		twoWay,
+	});
+	await toUI("realtimeUpdate", [["playerMovement"]]);
+};
+
+const signTwoWay = async ({ pid, length }: { pid: number; length: number }) => {
+	const p = await idb.cache.players.get(pid);
+	if (!p || p.tid !== PLAYER.FREE_AGENT) {
+		throw new Error("Player is not a free agent");
+	}
+	await signTwoWayCore(p, g.get("userTid"), length);
+	await team.rosterAutoSort(g.get("userTid"), true);
+	await toUI("realtimeUpdate", [["playerMovement"]]);
+};
+
+const convertTwoWay = async (pid: number) => {
+	const p = await idb.cache.players.get(pid);
+	if (!p || p.tid !== g.get("userTid")) {
+		throw new Error("Not a player on your team");
+	}
+	await convertTwoWayToStandard(p);
 	await toUI("realtimeUpdate", [["playerMovement"]]);
 };
 
@@ -5483,6 +5512,8 @@ const api = {
 		forfeitDraftPicks,
 		signDraftRights,
 		renounceDraftRights,
+		signTwoWay,
+		convertTwoWay,
 		draftLottery,
 		draftUser,
 		dunkGetProjected,

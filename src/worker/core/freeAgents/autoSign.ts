@@ -1,3 +1,4 @@
+import { autoSignTwoWayFreeAgent, isTwoWayActive } from "../twoWay/index.ts";
 import { PLAYER } from "../../../common/constants.ts";
 import { player, team } from "../index.ts";
 import getBest from "./getBest.ts";
@@ -72,13 +73,28 @@ const autoSign = async () => {
 
 		// Ignore roster size, will drop bad player if necessary in checkRosterSizes, and getBest won't sign min contract player unless under the roster limit
 		const payroll = await team.getPayrollWithHolds(t.tid);
-		const p = getBest(playersOnRoster, playersSorted, payroll);
+		// Two-way players aren't part of the standard roster
+		const standardOnRoster = isTwoWayActive()
+			? playersOnRoster.filter((p2) => !p2.contract.twoWay)
+			: playersOnRoster;
+		const p = getBest(standardOnRoster, playersSorted, payroll);
 		if (p) {
 			// Remove from list of free agents
 			playersSorted = playersSorted.filter((p2) => p2 !== p);
 
 			await player.sign(p, t.tid, p.contract, g.get("phase"));
 			await idb.cache.players.put(p);
+			await team.rosterAutoSort(t.tid);
+		}
+
+		const twoWaySigned = await autoSignTwoWayFreeAgent(
+			t.tid,
+			playersSorted,
+			payroll,
+			t.strategy,
+		);
+		if (twoWaySigned) {
+			playersSorted = playersSorted.filter((p2) => p2 !== twoWaySigned);
 			await team.rosterAutoSort(t.tid);
 		}
 	}

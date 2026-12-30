@@ -1,3 +1,4 @@
+import filterTwoWayAvailability from "./filterTwoWayAvailability.ts";
 import { allStar, player, season, team } from "../index.ts";
 import { idb } from "../../db/index.ts";
 import { g, helpers } from "../../util/index.ts";
@@ -470,7 +471,9 @@ const loadTeams = async (tids: number[], conditions: Conditions) => {
 		}
 	} else {
 		for (const tid of tids) {
-			const players = await idb.cache.players.indexGetAll("playersByTid", tid);
+			const players = filterTwoWayAvailability(
+				await idb.cache.players.indexGetAll("playersByTid", tid),
+			);
 			const t = await idb.cache.teams.get(tid);
 
 			if (!t) {

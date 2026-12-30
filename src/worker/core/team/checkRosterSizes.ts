@@ -6,7 +6,8 @@ import { g, helpers, local } from "../../util/index.ts";
 import type { Player } from "../../../common/types.ts";
 import { KEY_POSITIONS_NEEDED } from "../freeAgents/getBest.ts";
 import { bySport } from "../../../common/sportFunctions.ts";
-import { last } from "../../../common/utils.ts";
+import { last, orderBy } from "../../../common/utils.ts";
+import { twoWayActive } from "../../../common/twoWay.ts";
 
 export const dropPlayers = async (players: Player[], numToDrop: number) => {
 	// Automatically drop lowest value players until we reach g.get("maxRosterSize")
@@ -132,8 +133,45 @@ const checkRosterSizes = async (
 	const releasedPIDs: number[] = [];
 
 	const checkRosterSize = async (tid: number, userTeamAndActive: boolean) => {
-		const players = await idb.cache.players.indexGetAll("playersByTid", tid);
+		const allPlayers = await idb.cache.players.indexGetAll("playersByTid", tid);
+
+		// With two-way contracts, those players have their own limit and don't count toward the standard roster
+		const twoWayOn = twoWayActive({
+			maxTwoWayPlayers: g.get("maxTwoWayPlayers"),
+			nbaStyleRules: g.get("nbaStyleRules"),
+			salaryCapType: g.get("salaryCapType"),
+		});
+		const players = twoWayOn
+			? allPlayers.filter((p) => !p.contract.twoWay)
+			: allPlayers;
+		const twoWayPlayers = twoWayOn
+			? allPlayers.filter((p) => p.contract.twoWay)
+			: [];
+
 		let numPlayersOnRoster = players.length;
+
+		if (twoWayPlayers.length > g.get("maxTwoWayPlayers")) {
+			if (userTeamAndActive) {
+				userTeamSizeError = `${
+					g.get("userTids").length <= 1
+						? "Your team has"
+						: `The ${g.get("teamInfoCache")[tid]?.region} ${g.get("teamInfoCache")[tid]?.name} have`
+				} more than the maximum number of two-way players (${g.get(
+					"maxTwoWayPlayers",
+				)}). You must <a href="${helpers.leagueUrl([
+					"two_way",
+				])}">release some of them or convert them to standard contracts</a> before continuing.`;
+			} else {
+				const extra = orderBy(twoWayPlayers, "value", "asc").slice(
+					0,
+					twoWayPlayers.length - g.get("maxTwoWayPlayers"),
+				);
+				for (const p of extra) {
+					await player.release(p, false);
+					releasedPIDs.push(p.pid);
+				}
+			}
+		}
 
 		if (numPlayersOnRoster > g.get("maxRosterSize")) {
 			if (userTeamAndActive) {

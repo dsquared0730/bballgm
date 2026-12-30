@@ -793,6 +793,20 @@ export const settings: Setting[] = (
 		},
 		{
 			category: "Finances",
+			key: "maxTwoWayPlayers",
+			name: "# Two-Way Contracts",
+			godModeRequired: "always",
+			type: "int",
+			description:
+				"Only used when NBA-Style Trade Rules are enabled. The most two-way players a team can have, in addition to its standard roster. They are paid half the minimum contract, don't count against the salary cap, can only be signed by players with at most four years of experience, and can be active for at most 50 games. Set to 0 to disable two-way contracts.",
+			validator: (value) => {
+				if (value < 0) {
+					throw new Error("Value cannot be less than 0");
+				}
+			},
+		},
+		{
+			category: "Finances",
 			key: "luxuryPayrollOverride",
 			name: "Luxury Tax Threshold Override",
 			godModeRequired: "always",

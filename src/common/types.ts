@@ -648,6 +648,7 @@ export type GameAttributesLeague = {
 	luxuryPayrollOverride: number; // 0 means derive from salaryCap, only when nbaStyleRules is on
 	luxuryTax: number;
 	maxContract: number;
+	maxTwoWayPlayers: number; // Only used with NBA-style rules
 	maxContractLength: number;
 	maxOvertimes: number | null; // null means infinite overtimes (no ties/shootouts)
 	maxOvertimesPlayoffs: number | null; // null means infinite overtimes (no shootouts)
@@ -1121,6 +1122,7 @@ export type PlayerContract = {
 	amount: number;
 	exp: number;
 	rookie?: true; // If present, this is a rookie contract. Could be either a rookie scale auto sign, or negotiated.
+	twoWay?: true; // Two-way contract: doesn't count against the salary cap, and not against the standard roster limit
 	rookieResign?: true; // Should only be present during re-signing phase for guys re-signing after rookie contracts, otherwise can't identify if previous contract was a rookie contract cause it's overwritten!
 };
 

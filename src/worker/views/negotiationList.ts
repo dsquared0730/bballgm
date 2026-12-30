@@ -1,3 +1,4 @@
+import { countStandard } from "../core/twoWay/index.ts";
 import { PLAYER } from "../../common/constants.ts";
 import { team } from "../core/index.ts";
 import { idb } from "../db/index.ts";
@@ -79,7 +80,7 @@ const updateNegotiationList = async () => {
 	return {
 		capSpace,
 		draftPickAutoContract: g.get("draftPickAutoContract"),
-		numRosterSpots: g.get("maxRosterSize") - userPlayersAll.length,
+		numRosterSpots: g.get("maxRosterSize") - countStandard(userPlayersAll),
 		payroll: payroll / 1000,
 		players,
 		stats,

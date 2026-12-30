@@ -30,6 +30,10 @@ export const getDefaultSettings = () => {
 		luxuryPayroll: unwrapGameAttribute(defaultGameAttributes, "luxuryPayroll"),
 		luxuryTax: unwrapGameAttribute(defaultGameAttributes, "luxuryTax"),
 		nbaStyleRules: unwrapGameAttribute(defaultGameAttributes, "nbaStyleRules"),
+		maxTwoWayPlayers: unwrapGameAttribute(
+			defaultGameAttributes,
+			"maxTwoWayPlayers",
+		),
 		luxuryPayrollOverride: unwrapGameAttribute(
 			defaultGameAttributes,
 			"luxuryPayrollOverride",

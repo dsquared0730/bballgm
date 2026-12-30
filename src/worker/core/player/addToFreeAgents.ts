@@ -15,6 +15,9 @@ const addToFreeAgents = (
 	numPlayersTradedAwayNormalized: Record<number, number>,
 ) => {
 	p.tid = PLAYER.FREE_AGENT;
+
+	// A two-way contract only lasts while he's on the team
+	delete p.contract.twoWay;
 	p.numDaysFreeAgent = 0;
 	p.ptModifier = 1;
 

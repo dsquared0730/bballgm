@@ -1,3 +1,4 @@
+import { countStandard } from "../core/twoWay/index.ts";
 import { PHASE, PLAYER } from "../../common/constants.ts";
 import type {
 	Phase,
@@ -263,7 +264,8 @@ const updateFreeAgents = async (
 			capSpace,
 			challengeNoFreeAgents: g.get("challengeNoFreeAgents"),
 			freeAgencySeason,
-			numRosterSpots: g.get("maxRosterSize") - userPlayers.length,
+			numRosterSpots:
+				g.get("maxRosterSize") - countStandard(playersByType.user),
 			payroll: payroll / 1000,
 			players,
 			season,

@@ -16,6 +16,7 @@ export type Key =
 	| "luxuryPayroll"
 	| "luxuryTax"
 	| "nbaStyleRules"
+	| "maxTwoWayPlayers"
 	| "luxuryPayrollOverride"
 	| "firstApronOverride"
 	| "secondApronOverride"

@@ -4,6 +4,7 @@ import { finances, team } from "../index.ts";
 import { last } from "../../../common/utils.ts";
 import type { Player } from "../../../common/types.ts";
 import type { RookieSigningInput } from "./decideRookieSigning.ts";
+import { isTwoWayActive } from "../twoWay/index.ts";
 
 // Collect what the team's decision about signing a drafted player depends on
 const getRookieSigningInput = async (
@@ -11,8 +12,14 @@ const getRookieSigningInput = async (
 	p: Pick<Player, "ratings" | "born" | "draft">,
 	round: number,
 ): Promise<RookieSigningInput> => {
-	const players = await idb.cache.players.indexGetAll("playersByTid", tid);
+	// Contracts that end this season are about to expire, so they don't use up a spot for next season
+	const allPlayers = (
+		await idb.cache.players.indexGetAll("playersByTid", tid)
+	).filter((p2) => p2.contract.exp > g.get("season"));
 	const t = await idb.cache.teams.get(tid);
+
+	// Two-way players aren't part of the standard roster
+	const players = allPlayers.filter((p2) => !p2.contract.twoWay);
 
 	const ovrs = players.map((p2) => last(p2.ratings).ovr).sort((a, b) => b - a);
 
@@ -31,6 +38,9 @@ const getRookieSigningInput = async (
 
 	const { ovr, pot } = last(p.ratings);
 
+	const twoWayOn = isTwoWayActive();
+	const numTwoWay = allPlayers.length - players.length;
+
 	return {
 		round,
 		ovr,
@@ -42,6 +52,8 @@ const getRookieSigningInput = async (
 		numAtPosition,
 		strategy: t?.strategy ?? "contending",
 		payrollOverLuxury: luxuryPayroll > 0 ? payroll / luxuryPayroll : 0,
+		openTwoWaySpots: twoWayOn ? g.get("maxTwoWayPlayers") - numTwoWay : 0,
+		twoWayEligible: twoWayOn,
 	};
 };
 

@@ -14,22 +14,24 @@ import { last } from "../../../common/utils.ts";
 const getContracts = async (tid: number): Promise<ContractInfo[]> => {
 	// First, get players currently on the roster
 	const players = await idb.cache.players.indexGetAll("playersByTid", tid);
-	const contracts = players.map((p) => {
-		const { pos, skills } = last(p.ratings);
-		return {
-			pid: p.pid,
-			firstName: p.firstName,
-			lastName: p.lastName,
-			skills,
-			pos,
-			injury: p.injury,
-			jerseyNumber: p.stats.at(-1)?.jerseyNumber,
-			watch: p.watch ?? 0,
-			amount: p.contract.amount,
-			exp: p.contract.exp,
-			released: false,
-		};
-	});
+	const contracts = players
+		.filter((p) => !p.contract.twoWay)
+		.map((p) => {
+			const { pos, skills } = last(p.ratings);
+			return {
+				pid: p.pid,
+				firstName: p.firstName,
+				lastName: p.lastName,
+				skills,
+				pos,
+				injury: p.injury,
+				jerseyNumber: p.stats.at(-1)?.jerseyNumber,
+				watch: p.watch ?? 0,
+				amount: p.contract.amount,
+				exp: p.contract.exp,
+				released: false,
+			};
+		});
 
 	// Then, get any released players still owed money
 	const releasedPlayers = await idb.cache.releasedPlayers.indexGetAll(

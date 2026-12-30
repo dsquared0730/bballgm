@@ -14,6 +14,7 @@ import { randInt } from "../../../common/random.ts";
 import { getNumPlayersTradedAwayNormalizedAll } from "../player/getNumPlayersTradedAwayNormalized.ts";
 import { decideRookieSigning } from "./decideRookieSigning.ts";
 import { giveDraftRights, isDraftRightsActive } from "./draftRights.ts";
+import { getTwoWayContract } from "../twoWay/index.ts";
 import getRookieSigningInput from "./getRookieSigningInput.ts";
 
 /**
@@ -91,7 +92,7 @@ const selectPlayer = async (
 	}
 
 	// With draft rights, a team may hold a drafted player's rights instead of signing him, or let him go to free agency
-	let rightsDecision: "sign" | "rights" | "release" = "sign";
+	let rightsDecision: "sign" | "twoWay" | "rights" | "release" = "sign";
 	if (
 		!fantasyOrExpansionDraft &&
 		g.get("draftPickAutoContract") &&
@@ -137,6 +138,9 @@ const selectPlayer = async (
 			giveDraftRights(p, dp.tid, { round: dp.round, pick: dp.pick });
 		} else if (rightsDecision === "release") {
 			player.addToFreeAgents(p, await getNumPlayersTradedAwayNormalizedAll());
+		} else if (rightsDecision === "twoWay") {
+			// Two years, the longest a two-way contract can be
+			player.setContract(p, getTwoWayContract(2), true);
 		} else if (!g.get("draftPickAutoContract")) {
 			// Make it an expiring contract, so player immediately becomes a free agent
 			player.setContract(
@@ -257,11 +261,13 @@ const selectPlayer = async (
 		} ${p.lastName}</a> with the ${helpers.ordinal(
 			pickNum,
 		)} pick in the ${draftName}${
-			rightsDecision === "rights"
-				? ", and hold his draft rights"
-				: rightsDecision === "release"
-					? ", but did not sign him"
-					: ""
+			rightsDecision === "twoWay"
+				? ", and signed him to a two-way contract"
+				: rightsDecision === "rights"
+					? ", and hold his draft rights"
+					: rightsDecision === "release"
+						? ", but did not sign him"
+						: ""
 		}.`,
 		showNotification: false,
 		pids: [p.pid],
@@ -270,7 +276,7 @@ const selectPlayer = async (
 	});
 
 	if (
-		rightsDecision === "sign" &&
+		(rightsDecision === "sign" || rightsDecision === "twoWay") &&
 		g.get("userTids").includes(dp.tid) &&
 		!g.get("spectator")
 	) {

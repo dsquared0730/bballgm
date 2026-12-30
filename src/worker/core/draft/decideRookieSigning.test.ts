@@ -16,6 +16,8 @@ const base: RookieSigningInput = {
 	numAtPosition: 2,
 	strategy: "contending",
 	payrollOverLuxury: 0.9,
+	openTwoWaySpots: 0,
+	twoWayEligible: true,
 };
 
 describe("getRookieSigningProbability", () => {
@@ -91,6 +93,62 @@ describe("decideRookieSigning", () => {
 		assert.strictEqual(
 			decideRookieSigning({ ...full, ovr: 25, pot: 30 }, () => 0.8),
 			"release",
+		);
+	});
+});
+
+describe("decideRookieSigning with two-way contracts", () => {
+	const twoWay = { ...base, openTwoWaySpots: 2, twoWayEligible: true };
+
+	test("a second round pick who has no standard roster spot gets a two-way contract", () => {
+		// First number picks "sign", second picks two-way over standard
+		const randoms = [0.001, 0.1];
+		assert.strictEqual(
+			decideRookieSigning(
+				{ ...twoWay, rosterSize: 15, ovr: 52, benchOvr: 50 },
+				() => randoms.shift() ?? 0,
+			),
+			"twoWay",
+		);
+	});
+
+	test("a pick who can help right away on a roster with room signs standard", () => {
+		assert.strictEqual(
+			decideRookieSigning({ ...twoWay, ovr: 55, benchOvr: 45 }, () => 0.001),
+			"sign",
+		);
+	});
+
+	test("a pick the team wouldn't sign can still get a two-way deal if he has upside", () => {
+		const randoms = [0.99, 0.1];
+		assert.strictEqual(
+			decideRookieSigning(
+				{ ...twoWay, rosterSize: 15, ovr: 40, pot: 60, benchOvr: 50 },
+				() => randoms.shift() ?? 0,
+			),
+			"twoWay",
+		);
+	});
+
+	test("never a two-way contract without a slot or if ineligible", () => {
+		for (const input of [
+			{ ...twoWay, openTwoWaySpots: 0 },
+			{ ...twoWay, twoWayEligible: false },
+		]) {
+			assert.notStrictEqual(
+				decideRookieSigning(
+					{ ...input, rosterSize: 15, ovr: 40, pot: 60, benchOvr: 50 },
+					() => 0.99,
+				),
+				"twoWay",
+			);
+		}
+	});
+
+	test("first round picks always get standard contracts", () => {
+		assert.strictEqual(
+			decideRookieSigning({ ...twoWay, round: 1, rosterSize: 15 }, () => 0.001),
+			"sign",
 		);
 	});
 });

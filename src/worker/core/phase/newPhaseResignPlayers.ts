@@ -1,3 +1,5 @@
+import { runUndraftedWindow } from "../freeAgents/undraftedWindow.ts";
+import { autoConvertTwoWay } from "../twoWay/index.ts";
 import { PHASE, PLAYER, POSITION_COUNTS } from "../../../common/constants.ts";
 import {
 	contractNegotiation,
@@ -38,6 +40,12 @@ const newPhaseResignPlayers = async (
 
 	// AI teams decide whether to sign players whose draft rights they hold
 	await draft.draftRights.autoSignDraftRights();
+
+	// AI teams sign the undrafted players nobody picked, to two-way and minimum contracts
+	await runUndraftedWindow();
+
+	// And promote two-way players who earned it
+	await autoConvertTwoWay();
 
 	// Reset contract demands of current free agents and undrafted players
 	// KeyRange only works because PLAYER.UNDRAFTED is -2 and PLAYER.FREE_AGENT is -1
@@ -157,6 +165,9 @@ const newPhaseResignPlayers = async (
 		if (!p) {
 			continue;
 		}
+
+		// A two-way contract is over, so any new deal is a standard one
+		delete p.contract.twoWay;
 
 		if (expiredRookieContractPids.has(p.pid)) {
 			p.contract.rookieResign = true;

@@ -17,7 +17,8 @@ import { getNumPlayersTradedAwayNormalizedAll } from "./getNumPlayersTradedAwayN
  */
 const release = async (p: Player, justDrafted: boolean) => {
 	// Keep track of player salary even when he's off the team, but make an exception for players who were just drafted.
-	if (!justDrafted) {
+	// Two-way contracts are not guaranteed, so there is nothing to keep paying
+	if (!justDrafted && !p.contract.twoWay) {
 		// ...and of course for players whose contracts have already expired.
 		if (
 			p.contract.exp > g.get("season") ||
